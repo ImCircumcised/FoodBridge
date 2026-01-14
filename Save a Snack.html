@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodBridge</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        pastel: {
+                            green: '#B2D8B2', // Primary Beachy Green
+                            dark: '#5F8D5F', // Contrast
+                            cream: '#FDFBF7', // Main BG
+                            sand: '#F5F0EB', // Secondary BG
+                            ocean: '#D4E6F1', // Accent Blue
+                        },
+                        orange: {
+                            400: '#fb923c',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 40px -10px rgba(0,0,0,0.05)',
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02)',
+                    },
+                    borderRadius: {
+                        'xl': '20px',
+                        '2xl': '24px',
+                        '3xl': '32px',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                        'slide-up': 'slideUp 0.5s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': {
+                                opacity: '0'
+                            },
+                            '100%': {
+                                opacity: '1'
+                            },
+                        },
+                        slideUp: {
+                            '0%': {
+                                opacity: '0',
+                                transform: 'translateY(20px)'
+                            },
+                            '100%': {
+                                opacity: '1',
+                                transform: 'translateY(0)'
+                            },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FDFBF7;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .tab-section.active {
+            display: block;
+            opacity: 1;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .nav-link.active {
+            position: relative;
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 3px;
+            background-color: #5F8D5F;
+            border-radius: 99px;
+
+        }
+    </style>
+</head>
+
+<body class="text-gray-700 font-sans selection:bg-pastel-green selection:text-white min-h-screen flex flex-col">
+
+    <!-- NAVIGATION -->
+    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100 mb-8">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center gap-2 group cursor-pointer" onclick="switchTab('rescue')">
+                <div
+                    class="w-10 h-10 bg-pastel-green rounded-xl flex items-center justify-center text-white shadow-soft group-hover:rotate-12 transition duration-300">
+                    <i data-lucide="sprout" class="w-6 h-6"></i>
+                </div>
+                <span class="text-xl font-extrabold tracking-tight text-gray-800">Save a<span
+                        class="text-pastel-dark"> Snack</span></span>
+            </div>
+
+            <!-- Nav Links -->
+            <div
+                class="hidden md:flex items-center gap-8 bg-pastel-sand/30 px-6 py-2.5 rounded-full border border-pastel-sand/50 shadow-sm">
+                <button onclick="switchTab('rescue')" id="nav-rescue"
+                    class="nav-link active text-pastel-dark font-bold transition-colors flex items-center gap-2">
+                    Rescue
+                </button>
+                <button onclick="switchTab('kitchen')" id="nav-kitchen"
+                    class="nav-link text-gray-500 hover:text-pastel-dark font-semibold transition-colors flex items-center gap-2">
+                    AI Kitchen
+                </button>
+                <button onclick="switchTab('partners')" id="nav-partners"
+                    class="nav-link text-gray-500 hover:text-pastel-dark font-semibold transition-colors flex items-center gap-2">
+                    Partners
+                </button>
+                <button onclick="switchTab('mission')" id="nav-mission"
+                    class="nav-link text-gray-500 hover:text-pastel-dark font-semibold transition-colors flex items-center gap-2">
+                    Mission
+                </button>
+                <button onclick="switchTab('tracker')" id="nav-tracker"
+                    class="nav-link text-gray-500 hover:text-pastel-dark font-semibold transition-colors flex items-center justify-center relative px-2">
+                    Store
+                    <span
+                        class="absolute -top-1 -right-5 bg-orange-400 text-white text-[8px] px-1.5 py-0.5 rounded-full font-bold shadow-sm">BETA</span>
+                </button>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-4">
+                <button onclick="switchTab('notifications')" id="nav-notifications"
+                    class="relative p-2.5 rounded-full hover:bg-pastel-sand transition group">
+                    <i data-lucide="bell" class="w-5 h-5 text-gray-500 group-hover:text-pastel-dark"></i>
+                    <span id="nav-notification-dot"
+                        class="absolute top-2.5 right-2.5 w-2 h-2 bg-orange-400 rounded-full border border-white"></span>
+                </button>
+                <div class="hidden md:flex items-center gap-3 pl-4 border-l border-gray-100 relative">
+                    <div class="text-right cursor-pointer" onclick="toggleAccount()">
+                        <p class="text-xs font-bold text-gray-800">Generic Market</p>
+                        <p class="text-[10px] text-pastel-dark">Verified</p>
+                    </div>
+                    <div onclick="toggleAccount()"
+                        class="w-10 h-10 bg-pastel-green rounded-full flex items-center justify-center text-white font-bold cursor-pointer hover:shadow-md transition">
+                        GM</div>
+
+                    <!-- Account Dropdown -->
+                    <div id="account-dropdown"
+                        class="absolute top-12 right-0 bg-white rounded-2xl shadow-xl border border-pastel-sand w-48 p-2 hidden opacity-0 transform scale-95 transition-all z-50">
+                        <a href="#"
+                            class="block px-4 py-2 text-sm text-gray-700 hover:bg-pastel-sand rounded-xl font-medium mb-1">Profile
+                            & Settings</a>
+                        <a href="#"
+                            class="block px-4 py-2 text-sm text-gray-700 hover:bg-pastel-sand rounded-xl font-medium mb-1">Impact
+                            Stats</a>
+                        <div class="h-px bg-gray-100 my-1"></div>
+                        <a href="#"
+                            class="block px-4 py-2 text-sm text-red-500 hover:bg-red-50 rounded-xl font-medium">Log
+                            Out</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENT -->
+    <main class="max-w-7xl mx-auto px-6 pb-20 flex-grow w-full">
+
+        <!-- TAB 1: RESCUE FEED -->
+        <section id="tab-rescue" class="tab-section active">
+            <!-- Hero Banner -->
+            <div
+                class="bg-pastel-dark rounded-[32px] p-8 md:p-12 mb-10 text-white relative overflow-hidden shadow-soft flex items-center justify-between animate-fade-in group">
+                <button onclick="this.parentElement.style.display='none'"
+                    class="absolute top-6 right-6 text-green-200 hover:text-white transition z-20 hover:rotate-90 duration-300">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+                <div class="relative z-10 max-w-xl">
+                    <h1 class="text-4xl md:text-5xl font-bold mb-4 leading-tight">Rescue Surplus. <br>Feed the
+                        Community.
+                    </h1>
+                    <p class="text-green-100 mb-8 text-lg font-medium">Connect with local businesses to recover fresh,
+                        healthy
+                        food before it goes to waste.</p>
+                    <div class="flex gap-4">
+                        <button
+                            class="bg-green-700/50 text-white px-6 py-3 rounded-full font-bold hover:bg-green-700/70 transition backdrop-blur-sm shadow-md">
+                            Learn More
+                        </button>
+                    </div>
+                </div>
+                <div class="absolute right-0 bottom-0 opacity-20 transform translate-x-12 translate-y-12">
+                    <i data-lucide="wheat" class="w-96 h-96"></i>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                <div class="flex items-center gap-3 overflow-x-auto hide-scrollbar pb-2">
+                    <button onclick="setCategory('All')"
+                        class="category-btn active px-5 py-2 rounded-full bg-white border border-gray-100 text-sm font-bold text-gray-600 shadow-sm hover:shadow-md hover:text-pastel-dark transition whitespace-nowrap">
+                        All Items
+                    </button>
+                    <button onclick="setCategory('Produce')"
+                        class="category-btn px-5 py-2 rounded-full bg-white border border-gray-100 text-sm font-bold text-gray-600 shadow-sm hover:shadow-md hover:text-pastel-dark transition whitespace-nowrap">
+                        Bulk Produce
+                    </button>
+                    <button onclick="setCategory('Meal')"
+                        class="category-btn px-5 py-2 rounded-full bg-white border border-gray-100 text-sm font-bold text-gray-600 shadow-sm hover:shadow-md hover:text-pastel-dark transition whitespace-nowrap">
+                        Hot Meals
+                    </button>
+                    <button onclick="setCategory('Dairy')"
+                        class="category-btn px-5 py-2 rounded-full bg-white border border-gray-100 text-sm font-bold text-gray-600 shadow-sm hover:shadow-md hover:text-pastel-dark transition whitespace-nowrap">
+                        Dairy
+                    </button>
+                </div>
+                <!-- Search -->
+                <div class="relative w-full md:w-64">
+                    <i data-lucide="search" class="absolute left-4 top-3 w-4 h-4 text-gray-400"></i>
+                    <input type="text" placeholder="Search food..." oninput="currentSearch = this.value; renderCards();"
+                        class="w-full bg-white pl-10 pr-4 py-2.5 rounded-full border border-gray-100 text-sm outline-none focus:ring-2 focus:ring-pastel-green focus:border-transparent shadow-sm">
+                </div>
+            </div>
+
+            <!-- Cards Grid -->
+            <div id="feed-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Javascript will inject cards here -->
+            </div>
+        </section>
+
+               <!-- TAB 2: AI KITCHEN -->
+        <section id="tab-kitchen" class="tab-section">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 h-full">
+                <!-- Sidebar Control -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white p-8 rounded-3xl shadow-soft border border-pastel-sand sticky top-24">
+                        <div class="flex items-center gap-2 mb-6 text-pastel-dark">
+                            <i data-lucide="sparkles" class="w-6 h-6"></i>
+                            <h2 class="text-2xl font-bold text-gray-800">Chef AI</h2>
+                        </div>
+                        <p class="text-gray-500 mb-6 text-sm">Input your surplus ingredients to generate zero-waste recipes instantly.</p>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">Ingredients</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="ingredient-input" placeholder="e.g. Spinach" class="flex-1 bg-pastel-sand/50 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-pastel-green">
+                                    <button onclick="addIngredient()" class="bg-gray-800 text-white p-3 rounded-xl hover:bg-gray-700 transition">
+                                        <i data-lucide="plus" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+                                <div id="ingredient-tags" class="flex flex-wrap gap-2 mt-3 min-h-[40px]">
+                                    <!-- Tags go here -->
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">Filters</label>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-3 py-1 bg-pastel-sand rounded-lg text-xs font-medium cursor-pointer hover:bg-pastel-green hover:text-white transition">Wait < 15m</span>
+                                    <span class="px-3 py-1 bg-pastel-sand rounded-lg text-xs font-medium cursor-pointer hover:bg-pastel-green hover:text-white transition">Vegan</span>
+                                    <span class="px-3 py-1 bg-pastel-sand rounded-lg text-xs font-medium cursor-pointer hover:bg-pastel-green hover:text-white transition">No Oven</span>
+                                </div>
+                            </div>
+
+                            <button onclick="generateRecipes()" class="w-full bg-pastel-green text-gray-800 font-bold py-4 rounded-2xl shadow-md hover:bg-pastel-dark hover:text-white transition-all mt-4">
+                                Generate Recipes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Area -->
+                <div class="lg:col-span-2">
+                    <div id="kitchen-welcome" class="bg-gradient-to-r from-orange-100 to-pastel-sand p-10 rounded-3xl mb-8 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-2xl font-bold text-gray-800 mb-2">Recipe of the Day</h3>
+                            <p class="text-gray-600 mb-4">Roasted Vegetable Frittata using surplus eggs and veggies.</p>
+                            <button class="bg-white text-gray-800 px-5 py-2 rounded-xl text-sm font-bold shadow-sm">View Recipe</button>
+                        </div>
+                        <i data-lucide="chef-hat" class="w-24 h-24 text-orange-400 opacity-20"></i>
+                    </div>
+
+                     <div class="mt-8 space-y-4">
+                        <div id="kitchen-welcome" class="text-center py-10 opacity-50">
+                            <i data-lucide="utensils" class="w-12 h-12 mx-auto mb-3 text-gray-300"></i>
+                            <p class="text-sm text-gray-400">Recipes will appear here</p>
+                        </div>
+
+                    <div id="kitchen-loader" class="hidden py-20 text-center">
+                        <div class="animate-spin rounded-full h-12 w-12 border-4 border-pastel-green border-t-transparent mx-auto mb-4"></div>
+                        <p class="text-gray-500 font-medium">Analyzing flavors...</p>
+                    </div>
+
+                    <div id="recipe-results" class="grid grid-cols-1 md:grid-cols-2 gap-6 hidden">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: PARTNERS -->
+        <section id="tab-partners" class="tab-section">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-extrabold text-gray-800 mb-2">Our Rescue Heroes</h2>
+                <p class="text-gray-500 mb-6">Local businesses making a difference every single day.</p>
+                <button onclick="document.getElementById('partner-modal').classList.remove('hidden')"
+                    class="bg-white text-pastel-dark px-6 py-2.5 rounded-full font-bold border border-pastel-green hover:bg-pastel-green hover:text-white transition shadow-sm">
+                    Join as a Partner
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6" id="partners-grid">
+                <!-- JS Injected -->
+            </div>
+        </section>
+
+        <!-- TAB 4: MISSION -->
+        <section id="tab-mission" class="tab-section">
+            <div class="max-w-5xl mx-auto">
+                <div
+                    class="bg-white rounded-[40px] shadow-soft overflow-hidden border border-pastel-sand flex flex-col md:flex-row animate-slide-up">
+                    <div class="md:w-1/2 bg-pastel-sand relative min-h-[350px]">
+                        <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&q=80&w=800"
+                            class="absolute inset-0 w-full h-full object-cover p-2 rounded-[40px] shadow-inner"
+                            alt="Volunteers">
+                        <div
+                            class="absolute bottom-6 left-6 bg-white/90 backdrop-blur-md px-4 py-2 rounded-xl text-xs font-bold text-gray-700 shadow-sm">
+                            📍 Community Center, NY
+                        </div>
+                    </div>
+                    <div class="md:w-1/2 p-10 md:p-14 flex flex-col justify-center">
+                        <span
+                            class="text-pastel-dark font-bold tracking-widest text-xs uppercase mb-3 bg-green-50 w-fit px-3 py-1 rounded-full">Our
+                            Core Mission</span>
+                        <h2 class="text-3xl md:text-4xl font-extrabold text-gray-800 mb-6 leading-tight">Bridging the
+                            Gap Between <span class="text-pastel-dark">Plenty</span> & <span
+                                class="text-orange-400">Need</span></h2>
+
+                        <div class="space-y-6 mb-8">
+                            <div class="flex gap-4">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center shrink-0 text-green-600 mt-1">
+                                    <i data-lucide="recycle" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800 mb-1">Reduce Waste</h4>
+                                    <p class="text-gray-500 text-sm leading-relaxed">
+                                        We empower local businesses—restaurants, bakeries, and farms—to effortlessly
+                                        donate their surplus inventory. This diverts tons of high-quality food from
+                                        reaching landfills every single month, significantly lowering our community's
+                                        carbon footprint.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center shrink-0 text-blue-600 mt-1">
+                                    <i data-lucide="heart-pulse" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800 mb-1">Improve Nutrition</h4>
+                                    <p class="text-gray-500 text-sm leading-relaxed">
+                                        It's not just about filling bellies; it's about nourishment. We ensure that
+                                        underserved families and individuals have consistent access to fresh produce,
+                                        protein, and healthy meals, rather than relying solely on processed or
+                                        low-nutrient options.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-8 pt-8 border-t border-gray-100">
+                            <div>
+                                <p class="text-4xl font-black text-pastel-dark">12k+</p>
+                                <p class="text-xs text-gray-400 font-bold uppercase tracking-wider mt-1">Meals Saved</p>
+                            </div>
+                            <div class="w-px h-12 bg-gray-100"></div>
+                            <div>
+                                <p class="text-4xl font-black text-pastel-dark">85</p>
+                                <p class="text-xs text-gray-400 font-bold uppercase tracking-wider mt-1">Active Partners
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: NOTIFICATIONS -->
+        <section id="tab-notifications" class="tab-section">
+            <div class="max-w-xl mx-auto">
+                <div class="flex items-center justify-between mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800">Notifications</h2>
+                    <button onclick="markAllRead()" id="mark-read-btn"
+                        class="text-xs font-bold text-pastel-dark hover:text-green-700 transition">Mark all as
+                        read</button>
+                </div>
+
+                <div class="space-y-4" id="notification-list">
+                    <!-- JS injected -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: STORE TRACKER (Reverted to Tab) -->
+        <section id="tab-tracker" class="tab-section">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-8 gap-4">
+                <div>
+                    <h2 class="text-3xl font-extrabold text-gray-800 mb-2">Store Inventory <span
+                            class="text-orange-400 text-lg align-top ml-1">Beta</span></h2>
+                    <p class="text-gray-500">Exclusive to <span class="font-bold text-pastel-dark">Partner
+                            Stores</span>. Track expiration dates & manage waste.</p>
+                </div>
+                <button onclick="openAddItemModal()"
+                    class="bg-pastel-green text-gray-800 px-6 py-3 rounded-2xl font-bold hover:bg-pastel-dark hover:text-white transition flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i> Add Item
+                </button>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-soft border border-pastel-sand overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-pastel-sand/30 border-b border-pastel-sand">
+                                <th class="p-6 font-bold text-gray-600 font-sans">Item Name</th>
+                                <th class="p-6 font-bold text-gray-600 font-sans">Category</th>
+                                <th class="p-6 font-bold text-gray-600 font-sans">Quantity</th>
+                                <th class="p-6 font-bold text-gray-600 font-sans">Expiration</th>
+                                <th class="p-6 font-bold text-gray-600 font-sans">Status</th>
+                                <th class="p-6 font-bold text-gray-600 font-sans text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tracker-body">
+                            <!-- Rows -->
+                            <tr
+                                class="border-b border-pastel-sand last:border-0 hover:bg-pastel-sand/20 transition group">
+                                <td class="p-6 font-bold text-gray-800">Organic Milk (1 Gallon)</td>
+                                <td class="p-6 text-gray-600">Dairy</td>
+                                <td class="p-6 text-gray-600">12 Units</td>
+                                <td class="p-6 text-red-500 font-bold">2 Days</td>
+                                <td class="p-6"><span
+                                        class="bg-orange-100 text-orange-600 px-3 py-1 rounded-full text-xs font-bold">Urgent</span>
+                                </td>
+                                <td class="p-6 text-right">
+                                    <button onclick="this.closest('tr').remove()"
+                                        class="text-gray-400 hover:text-red-500 transition"><i data-lucide="trash-2"
+                                            class="w-5 h-5"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="mt-auto py-8 text-center border-t border-pastel-sand bg-white/50">
+        <div class="flex flex-col items-center gap-2">
+            <p class="text-sm text-gray-500">© 2024 Save a Snack Initiative.</p>
+            <p class="text-xs text-gray-400 font-medium tracking-wide">Developed by Sebastian, Jackson, & Bai Yi</p>
+        </div>
+    </footer>
+
+    <!-- ADD ITEM MODAL -->
+    <div id="add-item-modal"
+        class="fixed inset-0 bg-black/50 backdrop-blur-md z-[80] hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-[32px] w-full max-w-sm p-8 shadow-2xl relative animate-slide-up transform transition-all duration-300 scale-95"
+            id="add-item-content">
+            <button onclick="closeAddItemModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <h3 class="text-2xl font-bold text-gray-800 mb-6">Add Inventory</h3>
+            <div class="space-y-4">
+                <input type="text" id="new-item-name" placeholder="Item Name"
+                    class="w-full bg-pastel-sand/50 p-3 rounded-xl outline-none focus:ring-2 focus:ring-pastel-green">
+                <input type="text" id="new-item-qty" placeholder="Quantity"
+                    class="w-full bg-pastel-sand/50 p-3 rounded-xl outline-none focus:ring-2 focus:ring-pastel-green">
+                <input type="text" id="new-item-expiry" placeholder="Expiry (e.g. 3 Days)"
+                    class="w-full bg-pastel-sand/50 p-3 rounded-xl outline-none focus:ring-2 focus:ring-pastel-green">
+                <button onclick="submitNewItem()"
+                    class="w-full bg-pastel-green hover:bg-pastel-dark text-white font-bold py-3 rounded-xl transition">Add
+                    to List</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PARTNER MODAL (Hidden by default) -->
+    <div id="partner-modal"
+        class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl relative animate-fade-in">
+            <button onclick="document.getElementById('partner-modal').classList.add('hidden')"
+                class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">Join as a Partner</h3>
+            <p class="text-gray-500 text-sm mb-6">Register your business and start donating surplus food today.</p>
+            <form class="space-y-4"
+                onsubmit="event.preventDefault(); alert('Request sent! Welcome aboard.'); document.getElementById('partner-modal').classList.add('hidden');">
+                <input type="text" placeholder="Business Name"
+                    class="w-full bg-pastel-sand/50 p-3 rounded-xl outline-none focus:ring-2 focus:ring-pastel-green">
+                <input type="email" placeholder="Email Address"
+                    class="w-full bg-pastel-sand/50 p-3 rounded-xl outline-none focus:ring-2 focus:ring-pastel-green">
+                <select class="w-full bg-pastel-sand/50 p-3 rounded-xl outline-none text-gray-600">
+                    <option>Restaurant</option>
+                    <option>Supermarket</option>
+                    <option>Bakery</option>
+                    <option>Farm</option>
+                    <option>Gas Station</option>
+                    <option>Other</option>
+                </select>
+                <button type="submit"
+                    class="w-full bg-pastel-green hover:bg-pastel-dark text-white font-bold py-3 rounded-xl transition">Submit
+                    Application</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- HEALTHY EATING POPUP -->
+    <div id="healthy-popup"
+        class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[70] flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-pastel-cream rounded-[40px] p-8 max-w-lg w-full shadow-2xl relative border-4 border-white text-center transform scale-95 transition-transform duration-300"
+            id="healthy-popup-content">
+            <button onclick="closeHealthyPopup()"
+                class="absolute top-6 right-6 w-10 h-10 bg-white rounded-full flex items-center justify-center text-gray-400 hover:text-gray-600 shadow-sm transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="w-20 h-20 bg-pastel-green/30 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i data-lucide="apple" class="w-10 h-10 text-pastel-dark"></i>
+            </div>
+            <h2 class="text-3xl font-extrabold text-gray-800 mb-4">Eat Well, Live Better</h2>
+            <p class="text-gray-600 leading-relaxed mb-8">
+                At Save a Snack, we believe that fighting hunger isn't just about calories-it's about
+                <strong>nutrition</strong>.
+                Consuming unhealthy food is a critical issue. We encourage you to choose fresh, wholesome ingredients
+                whenever possible.
+            </p>
+            <button onclick="closeHealthyPopup()"
+                class="bg-pastel-dark text-white px-8 py-3 rounded-full font-bold shadow-lg hover:bg-gray-800 transition transform hover:-translate-y-1">
+                I'm in!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const foodItems = [{
+            id: 1,
+            shop: "City Harvest Bakery",
+            type: "Bread & Pastry Box",
+            image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=400",
+            expires: "End of Day",
+            distance: "0.5 miles",
+            badge: "Community Request",
+            badgeColor: "bg-orange-100 text-orange-600",
+            tags: ["Family Size", "Ready to Eat", "Carbs"]
+        }, {
+            id: 2,
+            shop: "Whole Fresh Market",
+            type: "Crate of Vegetables",
+            image: "https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&q=80&w=400",
+            expires: "24h Remaining",
+            distance: "1.2 miles",
+            badge: "Verified Charity",
+            badgeColor: "bg-blue-100 text-blue-600",
+            tags: ["High Nutrition", "Raw Ingredients", "Vegan"]
+        }, {
+            id: 3,
+            shop: "Mama's Kitchen",
+            type: "Hot Soup Gallons (x3)",
+            image: "/home/jax/FoodBridge/soup.jpg",
+            expires: "2h Remaining",
+            distance: "2.0 miles",
+            badge: "Immediate",
+            badgeColor: "bg-red-100 text-red-600",
+            tags: ["High Protein", "Hot Meal", "Serves 50+"]
+        }, {
+            id: 4,
+            shop: "Organic Roots",
+            type: "Dairy Surplus",
+            image: "https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&q=80&w=400",
+            expires: "3 Days",
+            distance: "3.5 miles",
+            badge: "Fridge Req",
+            badgeColor: "bg-blue-50 text-blue-500",
+            tags: ["Calcium", "Vegetarian", "Cooling Needed"]
+        }, {
+            id: 5,
+            shop: "Downtown Market",
+            type: "Fresh Apples (Bulk)",
+            image: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&q=80&w=400",
+            expires: "5 Days",
+            distance: "0.8 miles",
+            badge: "Healthy Choice",
+            badgeColor: "bg-green-100 text-green-600",
+            tags: ["Fruit", "Vitamin C", "Snack"]
+        }, {
+            id: 6,
+            shop: "Salty's Deli",
+            type: "Canned Beans Assortment",
+            image: "/home/jax/FoodBridge/beans.jpg",
+            expires: "1 Year",
+            distance: "4.2 miles",
+            badge: "Pantry Staple",
+            badgeColor: "bg-purple-100 text-purple-600",
+            tags: ["Non-Perishable", "Protein", "Easy Store"]
+        }, {
+            id: 7,
+            shop: "Green Farm Co.",
+            type: "Leafy Greens Box",
+            image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&q=80&w=400",
+            expires: "2 Days",
+            distance: "1.5 miles",
+            badge: "Fresh",
+            badgeColor: "bg-green-50 text-green-600",
+            tags: ["Vitamins", "Cooking", "Fragile"]
+        }];
+
+        const partners = [{
+            name: "Store 1",
+            color: "bg-green-700"
+        }, {
+            name: "Store 2",
+            color: "bg-red-600"
+        }, {
+            name: "Cafe",
+            color: "bg-green-800"
+        }, {
+            name: "Local Deli",
+            color: "bg-orange-500"
+        }, {
+            name: "Chain Gas Staion",
+            color: "bg-blue-700"
+        }, {
+            name: "Grocery Store 1",
+            color: "bg-yellow-700"
+        }, {
+            name: "Grocery Store 2",
+            color: "bg-blue-500"
+        }, {
+            name: "Local Market",
+            color: "bg-red-500"
+        },];
+
+        const notifications = [{
+            title: "Request Approved",
+            desc: "Your request for 'Bread Box' was approved by City Harvest.",
+            time: "2m ago",
+            icon: "check-circle-2",
+            color: "text-green-500"
+        }, {
+            title: "New Donation Nearby",
+            desc: "Whole Fresh Market just posted 50lbs of apples.",
+            time: "15m ago",
+            icon: "map-pin",
+            color: "text-blue-500"
+        }, {
+            title: "Impact Report",
+            desc: "You saved 120 meals last week! Great job.",
+            time: "1h ago",
+            icon: "trophy",
+            color: "text-orange-500"
+        }, {
+            title: "System Update",
+            desc: "We updated our privacy policy.",
+            time: "1d ago",
+            icon: "info",
+            color: "text-gray-400"
+        }];
+
+        // --- STATE ---
+        let currentCategory = 'All';
+        let currentSearch = '';
+
+        // --- FUNCTIONS ---
+
+        function renderCards() {
+            const container = document.getElementById('feed-container');
+
+            const filtered = foodItems.filter(item => {
+                const matchesSearch = item.type.toLowerCase().includes(currentSearch.toLowerCase()) ||
+                    item.shop.toLowerCase().includes(currentSearch.toLowerCase());
+                const matchesCategory = currentCategory === 'All' ||
+                    item.type.includes(currentCategory) ||
+                    item.tags.some(t => t.includes(currentCategory));
+                return matchesSearch && matchesCategory;
+            });
+
+            container.innerHTML = filtered.map(item => `
+                <div class="bg-white rounded-[32px] shadow-card hover:shadow-xl transition duration-300 group border border-pastel-sand overflow-hidden flex flex-col h-full animate-fade-in">
+                    <div class="relative h-56 overflow-hidden">
+                        <div class="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition z-10"></div>
+                        <img src="${item.image}" alt="${item.type}" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-700">
+                        <div class="absolute top-4 left-4 z-20 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-gray-700 flex items-center gap-1">
+                            <i data-lucide="clock" class="w-3 h-3 text-red-400"></i> ${item.expires}
+                        </div>
+                    </div>
+                    
+                    <div class="p-6 flex flex-col flex-1">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="${item.badgeColor} px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wide">${item.badge}</span>
+                            <span class="text-xs text-gray-400 font-medium">${item.distance}</span>
+                        </div>
+                        
+                        <h3 class="text-xl font-bold text-gray-800 mb-1">${item.type}</h3>
+                        <p class="text-sm text-gray-500 mb-4 font-medium">${item.shop}</p>
+                        
+                        <!-- Utility Tags -->
+                        <div class="flex flex-wrap gap-2 mb-6">
+                            ${item.tags.map(tag => `<span class="bg-pastel-sand text-gray-500 px-2 py-1 rounded-lg text-[10px] font-bold uppercase">${tag}</span>`).join('')}
+                        </div>
+
+                        <div class="mt-auto">
+                            <button onclick="requestFood(this)" class="w-full bg-pastel-green hover:bg-pastel-dark text-white font-bold py-3 rounded-2xl transition shadow-md hover:shadow-lg flex items-center justify-center gap-2">
+                                Request Food
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center py-20 text-gray-400">No items found :(</div>`;
+            }
+            lucide.createIcons();
+        }
+
+        function setCategory(cat) {
+            currentCategory = cat;
+            // Update buttons
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                if (btn.innerText.includes(cat) || (cat === 'All' && btn.innerText.includes('All'))) {
+                    btn.classList.add('active', 'border-pastel-green', 'text-pastel-dark', 'bg-green-50');
+                    btn.classList.remove('border-gray-100', 'text-gray-600', 'bg-white');
+                } else {
+                    btn.classList.remove('active', 'border-pastel-green', 'text-pastel-dark', 'bg-green-50');
+                    btn.classList.add('border-gray-100', 'text-gray-600', 'bg-white');
+                }
+            });
+            renderCards();
+        }
+
+        function renderPartners() {
+            const container = document.getElementById('partners-grid');
+            container.innerHTML = partners.map(p => `
+                <div class="aspect-square bg-white rounded-3xl shadow-soft border border-pastel-sand flex items-center justify-center p-6 hover:border-pastel-green transition cursor-pointer group relative overflow-hidden">
+                    <div class="text-center group-hover:-translate-y-2 transition duration-300">
+                        <div class="w-16 h-16 ${p.color} rounded-full mx-auto mb-3 text-white flex items-center justify-center font-bold text-2xl shadow-lg group-hover:scale-110 transition">
+                            ${p.name.charAt(0)}
+                        </div>
+                        <p class="font-bold text-gray-700 text-sm">${p.name}</p>
+                    </div>
+                    <div class="absolute inset-0 bg-white/95 flex items-center justify-center p-4 opacity-0 group-hover:opacity-100 transition duration-300 text-center">
+                        <p class="text-xs text-gray-500 font-medium leading-relaxed">Proud partner since 2023. Donating surplus weekly.</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderNotifications() {
+            const list = document.getElementById('notification-list');
+            list.innerHTML = notifications.map(n => `
+                <div class="bg-white p-4 rounded-2xl shadow-card border border-pastel-sand flex gap-4 hover:shadow-md transition">
+                    <div class="w-10 h-10 bg-gray-50 rounded-full flex items-center justify-center shrink-0">
+                        <i data-lucide="${n.icon}" class="w-5 h-5 ${n.color}"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-gray-800 text-sm">${n.title}</h4>
+                        <p class="text-gray-500 text-xs mt-1 mb-1">${n.desc}</p>
+                        <span class="text-[10px] text-gray-400 font-medium">${n.time}</span>
+                    </div>
+                    <div class="ml-auto my-auto">
+                         <div class="w-2 h-2 bg-pastel-green rounded-full"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- LOGIC ---
+
+        function requestFood(btn) {
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Processing`;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+
+            setTimeout(() => {
+                btn.innerHTML = `<i data-lucide="check" class="w-5 h-5"></i> Requested`;
+
+                btn.classList.remove('bg-pastel-green', 'hover:bg-pastel-dark', 'text-white');
+                btn.classList.add('bg-gray-800', 'text-white', 'cursor-default');
+                lucide.createIcons();
+            }, 1000);
+        }
+
+        function switchTab(tabId) {
+            // Remove active state from sections
+            document.querySelectorAll('.tab-section').forEach(el => {
+                el.classList.remove('active');
+            });
+            // Add active state to new section
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+
+            // Update Nav Links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active', 'text-pastel-dark');
+                link.classList.add('text-gray-500');
+            });
+
+            // If it's a main nav link, highlight it
+            const navLink = document.getElementById(`nav-${tabId}`);
+            if (navLink && tabId !== 'notifications') {
+                navLink.classList.add('active', 'text-pastel-dark');
+                navLink.classList.remove('text-gray-500');
+            }
+        }
+
+        function addIngredient() {
+            const input = document.getElementById('ingredient-input');
+            const container = document.getElementById('ingredient-tags');
+            if (input.value.trim() !== "") {
+                const span = document.createElement('span');
+                span.className = "bg-white border border-pastel-sand px-3 py-1.5 rounded-xl text-xs font-bold text-gray-600 flex items-center gap-2 shadow-sm animate-fade-in";
+                span.innerHTML = `${input.value} <button onclick="this.parentElement.remove()" class="text-gray-400 hover:text-red-500">×</button>`;
+                container.appendChild(span);
+                input.value = "";
+            }
+        }
+
+        function generateRecipes() {
+            const loader = document.getElementById('kitchen-loader');
+            const results = document.getElementById('recipe-results');
+            const welcome = document.getElementById('kitchen-welcome');
+
+            welcome.style.display = 'none';
+            results.classList.add('hidden');
+            loader.classList.remove('hidden');
+
+            setTimeout(() => {
+                loader.classList.add('hidden');
+                results.classList.remove('hidden');
+
+                // Get ingredients
+                const tags = Array.from(document.querySelectorAll('#ingredient-tags span')).map(s => s.innerText.split(' ')[0]);
+                const ingredientText = tags.length > 0 ? tags.join(', ') : "Spinach, Tomato";
+
+                // Render Mock Recipes
+                results.innerHTML = `
+                    <div class="bg-white p-4 rounded-3xl shadow-card border border-pastel-sand flex gap-4 hover:shadow-lg transition">
+                        <div class="w-24 h-24 bg-gray-200 rounded-2xl bg-cover bg-center shrink-0" style="background-image: url('https://images.unsplash.com/photo-1543339308-43e59d6b73a6?auto=format&fit=crop&q=80&w=200')"></div>
+                        <div>
+                            <h4 class="font-bold text-gray-800">Community Frittata</h4>
+                            <p class="text-xs text-gray-500 mt-1">Uses: ${ingredientText}</p>
+                            <div class="mt-3 flex gap-2">
+                                <span class="text-[10px] bg-green-100 text-green-600 px-2 py-1 rounded">20 min</span>
+                                <span class="text-[10px] bg-orange-100 text-orange-600 px-2 py-1 rounded">High Protein</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-3xl shadow-card border border-pastel-sand flex gap-4 hover:shadow-lg transition">
+                         <div class="w-24 h-24 bg-gray-200 rounded-2xl bg-cover bg-center shrink-0" style="background-image: url('https://images.unsplash.com/photo-1511690656952-34342d2c7135?auto=format&fit=crop&q=80&w=200')"></div>
+                        <div>
+                            <h4 class="font-bold text-gray-800">Zero-Waste Salad</h4>
+                            <p class="text-xs text-gray-500 mt-1">Uses: ${ingredientText}, Greens</p>
+                            <div class="mt-3 flex gap-2">
+                                <span class="text-[10px] bg-green-100 text-green-600 px-2 py-1 rounded">5 min</span>
+                                <span class="text-[10px] bg-blue-100 text-blue-600 px-2 py-1 rounded">Raw</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }, 1000);
+        }
+
+        // --- NEW FEATURES ---
+
+        // Account
+        let accountOpen = false;
+        function toggleAccount() {
+            accountOpen = !accountOpen;
+            const dropdown = document.getElementById('account-dropdown');
+            if (accountOpen) {
+                dropdown.classList.remove('hidden');
+                setTimeout(() => dropdown.classList.remove('opacity-0', 'transform', 'scale-95'), 10);
+            } else {
+                dropdown.classList.add('opacity-0', 'transform', 'scale-95');
+                setTimeout(() => dropdown.classList.add('hidden'), 200);
+            }
+        }
+
+        // Modal Logic (Not for store main view anymore, but for adding items)
+        function openStoreModal() {
+            // Function name kept for compatibility if needed, but unused for main nav
+        }
+
+        function closeStoreModal() {
+            // Unused
+        }
+
+        // Healthy Popup
+        function showHealthyPopup() {
+            const popup = document.getElementById('healthy-popup');
+            const content = document.getElementById('healthy-popup-content');
+            if (popup && content) {
+                popup.classList.remove('hidden');
+                // Small delay for transition
+                setTimeout(() => {
+                    popup.classList.remove('opacity-0');
+                    content.classList.remove('scale-95');
+                    content.classList.add('scale-100');
+                }, 100);
+            }
+        }
+
+        function closeHealthyPopup() {
+            const popup = document.getElementById('healthy-popup');
+            const content = document.getElementById('healthy-popup-content');
+            if (popup && content) {
+                popup.classList.add('opacity-0');
+                content.classList.add('scale-95');
+                content.classList.remove('scale-100');
+                setTimeout(() => {
+                    popup.classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        // Store Tracker - Modal Logic
+        function openAddItemModal() {
+            const modal = document.getElementById('add-item-modal');
+            const content = document.getElementById('add-item-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeAddItemModal() {
+            const modal = document.getElementById('add-item-modal');
+            const content = document.getElementById('add-item-content');
+            modal.classList.add('opacity-0');
+            content.classList.add('scale-95');
+            content.classList.remove('scale-100');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function submitNewItem() {
+            const name = document.getElementById('new-item-name').value;
+            const qty = document.getElementById('new-item-qty').value;
+            const expiry = document.getElementById('new-item-expiry').value;
+            if (!name) return;
+
+            const body = document.getElementById('tracker-body');
+            const tr = document.createElement('tr');
+            tr.className = "border-b border-pastel-sand last:border-0 hover:bg-pastel-sand/20 transition group animate-fade-in";
+            tr.innerHTML = `
+                <td class="p-6 font-bold text-gray-800">${name}</td>
+                <td class="p-6 text-gray-600">General</td>
+                <td class="p-6 text-gray-600">${qty}</td>
+                <td class="p-6 text-red-500 font-bold">${expiry}</td>
+                <td class="p-6"><span class="bg-green-100 text-green-600 px-3 py-1 rounded-full text-xs font-bold">Good</span></td>
+                <td class="p-6 text-right">
+                    <button onclick="this.closest('tr').remove()" class="text-gray-400 hover:text-red-500 transition"><i data-lucide="trash-2" class="w-5 h-5"></i></button>
+                </td>
+             `;
+            body.appendChild(tr);
+            lucide.createIcons();
+
+            // Clear and close
+            document.getElementById('new-item-name').value = "";
+            document.getElementById('new-item-qty').value = "";
+            document.getElementById('new-item-expiry').value = "";
+            closeAddItemModal();
+        }
+
+        // Notifications
+        function markAllRead() {
+            const list = document.getElementById('notification-list');
+            if (list) {
+                list.style.opacity = '0.5';
+                // Remove dots
+                const dots = list.querySelectorAll('.bg-pastel-green.rounded-full');
+                dots.forEach(dot => dot.style.display = 'none');
+            }
+            // Remove Nav Dot
+            const navDot = document.getElementById('nav-notification-dot');
+            if (navDot) navDot.style.display = 'none';
+
+            const btn = document.getElementById('mark-read-btn');
+            if (btn) {
+                btn.innerText = "All read";
+                btn.disabled = true;
+            }
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderCards();
+            renderPartners();
+            renderNotifications();
+
+            // Show Popup
+            setTimeout(showHealthyPopup, 1000);
+        });
+    </script>
+</body>
+
+</html>
