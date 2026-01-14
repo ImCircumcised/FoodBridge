@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FoodBridge</title>
+    <title>Save a Snack</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
@@ -115,21 +115,21 @@
     <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100 mb-8">
         <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
             <!-- Logo -->
-            <div class="flex items-center gap-2 group cursor-pointer" onclick="switchTab('rescue')">
+            <div class="flex items-center gap-2 group cursor-pointer" onclick="switchTab('save')">
                 <div
                     class="w-10 h-10 bg-pastel-green rounded-xl flex items-center justify-center text-white shadow-soft group-hover:rotate-12 transition duration-300">
                     <i data-lucide="sprout" class="w-6 h-6"></i>
                 </div>
-                <span class="text-xl font-extrabold tracking-tight text-gray-800">Save a<span
-                        class="text-pastel-dark"> Snack</span></span>
+                <span class="text-xl font-extrabold tracking-tight text-gray-800">Save a <span
+                        class="text-pastel-dark">Snack</span></span>
             </div>
 
             <!-- Nav Links -->
             <div
                 class="hidden md:flex items-center gap-8 bg-pastel-sand/30 px-6 py-2.5 rounded-full border border-pastel-sand/50 shadow-sm">
-                <button onclick="switchTab('rescue')" id="nav-rescue"
+                <button onclick="switchTab('save')" id="nav-save"
                     class="nav-link active text-pastel-dark font-bold transition-colors flex items-center gap-2">
-                    Rescue
+                    Save
                 </button>
                 <button onclick="switchTab('kitchen')" id="nav-kitchen"
                     class="nav-link text-gray-500 hover:text-pastel-dark font-semibold transition-colors flex items-center gap-2">
@@ -161,12 +161,12 @@
                 </button>
                 <div class="hidden md:flex items-center gap-3 pl-4 border-l border-gray-100 relative">
                     <div class="text-right cursor-pointer" onclick="toggleAccount()">
-                        <p class="text-xs font-bold text-gray-800">Generic Market</p>
-                        <p class="text-[10px] text-pastel-dark">Verified</p>
+                        <p class="text-xs font-bold text-gray-800">Founder Account</p>
+                        <p class="text-[10px] text-pastel-dark">Founder</p>
                     </div>
                     <div onclick="toggleAccount()"
                         class="w-10 h-10 bg-pastel-green rounded-full flex items-center justify-center text-white font-bold cursor-pointer hover:shadow-md transition">
-                        GM</div>
+                        FA</div>
 
                     <!-- Account Dropdown -->
                     <div id="account-dropdown"
@@ -190,8 +190,8 @@
     <!-- CONTENT -->
     <main class="max-w-7xl mx-auto px-6 pb-20 flex-grow w-full">
 
-        <!-- TAB 1: RESCUE FEED -->
-        <section id="tab-rescue" class="tab-section active">
+        <!-- TAB 1: SAVE FEED -->
+        <section id="tab-save" class="tab-section active">
             <!-- Hero Banner -->
             <div
                 class="bg-pastel-dark rounded-[32px] p-8 md:p-12 mb-10 text-white relative overflow-hidden shadow-soft flex items-center justify-between animate-fade-in group">
@@ -200,7 +200,7 @@
                     <i data-lucide="x" class="w-6 h-6"></i>
                 </button>
                 <div class="relative z-10 max-w-xl">
-                    <h1 class="text-4xl md:text-5xl font-bold mb-4 leading-tight">Rescue Surplus. <br>Feed the
+                    <h1 class="text-4xl md:text-5xl font-bold mb-4 leading-tight">Save Surplus. <br>Feed the
                         Community.
                     </h1>
                     <p class="text-green-100 mb-8 text-lg font-medium">Connect with local businesses to recover fresh,
@@ -252,7 +252,7 @@
             </div>
         </section>
 
-               <!-- TAB 2: AI KITCHEN -->
+        <!-- TAB 2: AI KITCHEN -->
         <section id="tab-kitchen" class="tab-section">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 h-full">
                 <!-- Sidebar Control -->
@@ -262,14 +262,17 @@
                             <i data-lucide="sparkles" class="w-6 h-6"></i>
                             <h2 class="text-2xl font-bold text-gray-800">Chef AI</h2>
                         </div>
-                        <p class="text-gray-500 mb-6 text-sm">Input your surplus ingredients to generate zero-waste recipes instantly.</p>
+                        <p class="text-gray-500 mb-6 text-sm">Input your surplus ingredients to generate zero-waste
+                            recipes instantly.</p>
 
                         <div class="space-y-4">
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-2">Ingredients</label>
                                 <div class="flex gap-2">
-                                    <input type="text" id="ingredient-input" placeholder="e.g. Spinach" class="flex-1 bg-pastel-sand/50 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-pastel-green">
-                                    <button onclick="addIngredient()" class="bg-gray-800 text-white p-3 rounded-xl hover:bg-gray-700 transition">
+                                    <input type="text" id="ingredient-input" placeholder="e.g. Spinach"
+                                        class="flex-1 bg-pastel-sand/50 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-pastel-green">
+                                    <button onclick="addIngredient()"
+                                        class="bg-gray-800 text-white p-3 rounded-xl hover:bg-gray-700 transition">
                                         <i data-lucide="plus" class="w-5 h-5"></i>
                                     </button>
                                 </div>
@@ -281,13 +284,19 @@
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-2">Filters</label>
                                 <div class="flex flex-wrap gap-2">
-                                    <span class="px-3 py-1 bg-pastel-sand rounded-lg text-xs font-medium cursor-pointer hover:bg-pastel-green hover:text-white transition">Wait < 15m</span>
-                                    <span class="px-3 py-1 bg-pastel-sand rounded-lg text-xs font-medium cursor-pointer hover:bg-pastel-green hover:text-white transition">Vegan</span>
-                                    <span class="px-3 py-1 bg-pastel-sand rounded-lg text-xs font-medium cursor-pointer hover:bg-pastel-green hover:text-white transition">No Oven</span>
+                                    <span
+                                        class="px-3 py-1 bg-pastel-sand rounded-lg text-xs font-medium cursor-pointer hover:bg-pastel-green hover:text-white transition">Wait
+                                        < 15m</span>
+                                            <span
+                                                class="px-3 py-1 bg-pastel-sand rounded-lg text-xs font-medium cursor-pointer hover:bg-pastel-green hover:text-white transition">Vegan</span>
+                                            <span
+                                                class="px-3 py-1 bg-pastel-sand rounded-lg text-xs font-medium cursor-pointer hover:bg-pastel-green hover:text-white transition">No
+                                                Oven</span>
                                 </div>
                             </div>
 
-                            <button onclick="generateRecipes()" class="w-full bg-pastel-green text-gray-800 font-bold py-4 rounded-2xl shadow-md hover:bg-pastel-dark hover:text-white transition-all mt-4">
+                            <button onclick="generateRecipes()"
+                                class="w-full bg-pastel-green text-gray-800 font-bold py-4 rounded-2xl shadow-md hover:bg-pastel-dark hover:text-white transition-all mt-4">
                                 Generate Recipes
                             </button>
                         </div>
@@ -296,31 +305,35 @@
 
                 <!-- Results Area -->
                 <div class="lg:col-span-2">
-                    <div id="kitchen-welcome" class="bg-gradient-to-r from-orange-100 to-pastel-sand p-10 rounded-3xl mb-8 flex items-center justify-between">
+                    <div id="kitchen-welcome"
+                        class="bg-gradient-to-r from-orange-100 to-pastel-sand p-10 rounded-3xl mb-8 flex items-center justify-between">
                         <div>
                             <h3 class="text-2xl font-bold text-gray-800 mb-2">Recipe of the Day</h3>
                             <p class="text-gray-600 mb-4">Roasted Vegetable Frittata using surplus eggs and veggies.</p>
-                            <button class="bg-white text-gray-800 px-5 py-2 rounded-xl text-sm font-bold shadow-sm">View Recipe</button>
+                            <button class="bg-white text-gray-800 px-5 py-2 rounded-xl text-sm font-bold shadow-sm">View
+                                Recipe</button>
                         </div>
                         <i data-lucide="chef-hat" class="w-24 h-24 text-orange-400 opacity-20"></i>
                     </div>
 
-                     <div class="mt-8 space-y-4">
-                        <div id="kitchen-welcome" class="text-center py-10 opacity-50">
+                    <div class="mt-8 space-y-4">
+                        <div id="kitchen-placeholder" class="text-center py-10 opacity-50">
                             <i data-lucide="utensils" class="w-12 h-12 mx-auto mb-3 text-gray-300"></i>
                             <p class="text-sm text-gray-400">Recipes will appear here</p>
                         </div>
 
-                    <div id="kitchen-loader" class="hidden py-20 text-center">
-                        <div class="animate-spin rounded-full h-12 w-12 border-4 border-pastel-green border-t-transparent mx-auto mb-4"></div>
-                        <p class="text-gray-500 font-medium">Analyzing flavors...</p>
-                    </div>
+                        <div id="kitchen-loader" class="hidden py-20 text-center">
+                            <div
+                                class="animate-spin rounded-full h-12 w-12 border-4 border-pastel-green border-t-transparent mx-auto mb-4">
+                            </div>
+                            <p class="text-gray-500 font-medium">Analyzing flavors...</p>
+                        </div>
 
-                    <div id="recipe-results" class="grid grid-cols-1 md:grid-cols-2 gap-6 hidden">
-                        <!-- Populated by JS -->
+                        <div id="recipe-results" class="grid grid-cols-1 md:grid-cols-2 gap-6 hidden">
+                            <!-- Populated by JS -->
+                        </div>
                     </div>
                 </div>
-            </div>
         </section>
 
         <!-- TAB 3: PARTNERS -->
@@ -483,8 +496,8 @@
     <!-- FOOTER -->
     <footer class="mt-auto py-8 text-center border-t border-pastel-sand bg-white/50">
         <div class="flex flex-col items-center gap-2">
-            <p class="text-sm text-gray-500">© 2024 Save a Snack Initiative.</p>
-            <p class="text-xs text-gray-400 font-medium tracking-wide">Developed by Sebastian, Jackson, & Bai Yi</p>
+            <p class="text-sm text-gray-500">© 2024 Save a Snack Initiative. All rights reserved.</p>
+            <p class="text-xs text-gray-400 font-medium tracking-wide">Developed by Sebastian, Jackson & Bai Yi</p>
         </div>
     </footer>
 
@@ -594,7 +607,7 @@
             id: 3,
             shop: "Mama's Kitchen",
             type: "Hot Soup Gallons (x3)",
-            image: "/home/jax/FoodBridge/soup.jpg",
+            image: "https://www.tasteofhome.com/wp-content/uploads/2024/10/Easy-Hot-and-Sour-Soup_EXPS_TOHcom24_66072_DR_10_15_24b.jpg",
             expires: "2h Remaining",
             distance: "2.0 miles",
             badge: "Immediate",
@@ -624,8 +637,8 @@
             id: 6,
             shop: "Salty's Deli",
             type: "Canned Beans Assortment",
-            image: "/home/jax/FoodBridge/beans.jpg",
-            expires: "1 Year",
+            image: "https://i.abcnewsfe.com/a/0f3f63a7-5518-42bb-9f35-589d5fe6866a/baked-beans-can-01-gty-jt-250507_1746640837824_hpMain.jpg",
+            expires: "1 Day",
             distance: "4.2 miles",
             badge: "Pantry Staple",
             badgeColor: "bg-purple-100 text-purple-600",
@@ -855,9 +868,9 @@
         function generateRecipes() {
             const loader = document.getElementById('kitchen-loader');
             const results = document.getElementById('recipe-results');
-            const welcome = document.getElementById('kitchen-welcome');
+            const placeholder = document.getElementById('kitchen-placeholder');
 
-            welcome.style.display = 'none';
+            if (placeholder) placeholder.style.display = 'none';
             results.classList.add('hidden');
             loader.classList.remove('hidden');
 
